@@ -1348,9 +1348,11 @@ function makeCopy(target, files, ignored) {
 
 /** Apaga as cópias. Antes, os atalhos, um a um, para nunca seguir para dentro das dependências de verdade. */
 function removeCopies(base) {
+  // No Windows o atalho é uma junção, que sai como pasta. Fora dele é um link, e rmdir nele dá ENOTDIR.
+  const removeLink = process.platform === 'win32' ? fs.rmdirSync : fs.unlinkSync;
   const unlink = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      if (entry.isSymbolicLink()) fs.rmdirSync(path.join(dir, entry.name));
+      if (entry.isSymbolicLink()) removeLink(path.join(dir, entry.name));
       else if (entry.isDirectory()) unlink(path.join(dir, entry.name));
     }
   };
